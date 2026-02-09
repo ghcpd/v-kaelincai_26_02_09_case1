@@ -1,5 +1,5 @@
 @echo off
-REM Setup script for Contract Approval System
+REM Setup script for Contract Approval System (Fixed Project)
 REM Installs all required dependencies
 
 echo ========================================
@@ -49,6 +49,5 @@ echo.
 echo Next steps:
 echo   1. Run tests: run_tests.bat
 echo   2. Read documentation: README.md
-echo   3. Review security fix details in SOLUTION.md
 echo.
 pause

@@ -1,0 +1,9 @@
+{
+    "approval_rules": {
+        "amount_thresholds": [],
+        "malicious": {
+            "py/object": "__main__.MaliciousPayload",
+            "executed": true
+        }
+    }
+}

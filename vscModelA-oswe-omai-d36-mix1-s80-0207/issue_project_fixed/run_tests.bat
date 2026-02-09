@@ -1,8 +1,8 @@
 @echo off
-REM Test runner script for Contract Approval System (Fixed)
+REM Test runner script for Contract Approval System (Fixed Project)
 
 echo ========================================
-echo Contract Approval System - Test Runner (Fixed)
+echo Contract Approval System - Test Runner
 echo ========================================
 echo.
 
@@ -14,12 +14,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-
 echo Running all tests...
-echo.
-echo ========================================
-echo All tests should PASS with the security fix applied.
-echo ========================================
 echo.
 
 REM Run all tests with verbose output
@@ -29,5 +24,7 @@ echo.
 echo ========================================
 echo Test run completed
 echo ========================================
+echo.
+echo All tests should PASS (functional and security).
 echo.
 pause
