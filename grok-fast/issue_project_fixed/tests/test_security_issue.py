@@ -7,7 +7,7 @@ import pytest
 import os
 import json
 from pathlib import Path
-from src.config_loader import ConfigLoader
+from src.config_loader import ConfigLoader, ConfigValidationError
 
 
 class MaliciousPayload:
@@ -90,8 +90,6 @@ class TestSecurityVulnerability:
         1. Craft a JSON file with embedded Python object metadata
         2. When loaded, arbitrary Python code executes
         3. This could lead to Remote Code Execution (RCE)
-        
-        AFTER FIX: This test PASSES because the malicious config is rejected.
         """
         loader = ConfigLoader()
         
@@ -100,20 +98,29 @@ class TestSecurityVulnerability:
         os.chdir(tmp_path)
         
         try:
-            # With the secure fix, this should raise an error when trying to deserialize the malicious config
-            # The malicious JSON from jsonpickle will fail JSON decoding or validation
-            with pytest.raises((json.JSONDecodeError, ValueError, TypeError)):
-                config = loader.load_config(malicious_config_path)
+            # VULNERABLE: This uses jsonpickle.decode() which deserializes arbitrary objects
+            config = loader.load_config(malicious_config_path)
+            
+            # If we get here, the malicious payload was deserialized
+            # Check if malicious object was instantiated
+            if "approval_rules" in config and "malicious" in config["approval_rules"]:
+                malicious_obj = config["approval_rules"]["malicious"]
+                
+                # ASSERTION SHOULD FAIL: We should NOT allow arbitrary object instantiation
+                pytest.fail(
+                    "SECURITY VULNERABILITY: Arbitrary Python object was deserialized! "
+                    f"Malicious object type: {type(malicious_obj).__name__}. "
+                    "This could lead to Remote Code Execution (RCE)."
+                )
         
         finally:
             os.chdir(original_dir)
     
     def test_type_confusion_attack(self, tmp_path):
-        """TEST THAT SHOULD FAIL: Demonstrates type confusion via deserialization.
+        """TEST THAT SHOULD PASS: Type confusion is prevented by validation.
         
-        An attacker can inject unexpected object types that may bypass validation.
-        
-        AFTER FIX: This test PASSES because type validation prevents the attack.
+        Malicious configurations with unexpected object types are now rejected
+        during loading, preventing type confusion attacks.
         """
         import jsonpickle
         
@@ -130,9 +137,9 @@ class TestSecurityVulnerability:
         
         loader = ConfigLoader()
         
-        # With the secure fix, this should raise a TypeError due to type validation
-        with pytest.raises((json.JSONDecodeError, ValueError, TypeError)):
-            config = loader.load_config(str(config_path))
+        # SECURE: Malicious config should be rejected with validation error
+        with pytest.raises(ConfigValidationError):
+            loader.load_config(str(config_path))
     
     def test_safe_method_prevents_vulnerability(self, tmp_path):
         """TEST THAT SHOULD PASS: Safe loading method prevents deserialization attacks."""
@@ -184,11 +191,10 @@ class TestInputValidation:
     """Additional tests for input validation failures."""
     
     def test_missing_required_fields_not_validated(self, tmp_path):
-        """TEST THAT SHOULD FAIL: Missing required fields aren't validated.
+        """TEST THAT SHOULD PASS: Missing required fields are now validated.
         
-        The system should validate that required configuration fields exist.
-        
-        AFTER FIX: This test PASSES because the secure config_loader validates required fields.
+        The system now validates that required configuration fields exist
+        and rejects incomplete configurations.
         """
         import json
         
@@ -204,6 +210,6 @@ class TestInputValidation:
         
         loader = ConfigLoader()
         
-        # With the secure fix, this should raise a ValueError
-        with pytest.raises((ValueError, KeyError)):
+        # SECURE: Incomplete config should be rejected with validation error
+        with pytest.raises(ConfigValidationError):
             config = loader.load_config_safe(str(config_path))

@@ -56,7 +56,7 @@ class ApprovalWorkflow:
         
         # Load configuration if provided
         if config_path:
-            # SECURE: Now uses safe deserialization with validation
+            # VULNERABILITY: This uses unsafe deserialization
             self.config_loader.load_config(config_path)
     
     def submit_contract(self, pdf_path: str, contract_id: str) -> Contract:
