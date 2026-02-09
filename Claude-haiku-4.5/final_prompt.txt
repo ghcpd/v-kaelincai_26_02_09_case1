@@ -1,0 +1,198 @@
+# Bug Fix Task: Contract Approval System Security Vulnerability
+
+## Task Overview
+
+You are tasked with fixing a **critical security vulnerability** in an enterprise contract approval and digital signature system. The system currently has an **insecure deserialization vulnerability** (CWE-502) that could allow Remote Code Execution (RCE) when processing configuration files.
+
+**Severity**: Critical  
+**Impact**: Potential Remote Code Execution, system compromise, data breach  
+
+## Current Project Structure
+
+```
+issue_project/
+├── src/
+│   ├── __init__.py
+│   ├── pdf_processor.py          # PDF parsing and validation
+│   ├── crypto_service.py          # Digital signatures (RSA)
+│   ├── approval_workflow.py       # Main workflow orchestration
+│   └── config_loader.py           # ⚠️ Contains vulnerability
+├── tests/
+│   ├── __init__.py
+│   ├── test_approval_workflow.py  # Functional tests (passing)
+│   └── test_security_issue.py     # Security tests (failing)
+├── data/
+│   ├── safe_config.json
+│   ├── malicious_config.json
+│   └── generate_sample_pdfs.py
+├── requirements.txt
+├── README.md
+└── KNOWN_ISSUE.md
+```
+
+## Vulnerability Analysis
+
+**Root Cause**: The config_loader.py uses `jsonpickle.decode()` which deserializes arbitrary Python objects from JSON, enabling RCE attacks.
+
+**Attack Scenario**: Attacker provides malicious JSON configuration that instantiates arbitrary Python objects, executing code through special methods (`__reduce__`, `__init__`).
+
+**Current Test Status**:
+- 5 functional workflow tests: PASSING ✅
+- 4 security vulnerability tests: FAILING ❌ (proving vulnerability exists)
+
+## Fix Requirements
+
+### Primary Objective
+Create a fixed version in `issue_project_fixed/` directory that:
+1. Eliminates the deserialization vulnerability
+2. Maintains all existing functionality (all tests pass)
+3. Follows security best practices
+
+### Security Fix Requirements
+- ✅ Replace unsafe `jsonpickle.decode()` with safe `json.load()`
+- ✅ Implement comprehensive schema validation
+- ✅ Add strict type checking for all configuration fields
+- ✅ Detect and reject serialization metadata (py/* keys)
+- ✅ Validate only expected keys in configuration
+- ✅ Prevent arbitrary object instantiation
+
+### Functional Requirements
+- ✅ Maintain ping/contract validation workflow
+- ✅ Support both Windows and Linux/Unix platforms
+- ✅ Preserve the same API interface
+- ✅ Return consistent response format (success, output, error fields)
+- ✅ Support optional configuration parameters
+
+### Code Quality Requirements
+- ✅ Follow Python best practices and PEP 8
+- ✅ Include comprehensive docstrings explaining security measures
+- ✅ Handle all errors gracefully with helpful error messages
+- ✅ No breaking changes to legitimate use cases
+- ✅ Add comments explaining security-critical sections
+
+### Testing Requirements
+- ✅ All tests must PASS (11 total: 5 functional + 6 security)
+- ✅ Security tests that previously failed must now PASS
+- ✅ Configuration loading works with valid configs
+- ✅ Malicious configs are rejected safely
+- ✅ Schema validation works correctly
+- ✅ Error handling for edge cases
+
+### Documentation Requirements
+
+**README.md Updates**:
+- Add "Security Fix" section
+- Explain what was fixed at high level
+- Update installation/running instructions
+- Include verification steps
+- Mark as fixed version of vulnerable original
+
+**SOLUTION.md (New File)** - Comprehensive solution document with:
+- **Problem Analysis**: Root cause identification, why original code was vulnerable, attack vectors
+- **Solution Approach**: Chosen fix strategy and rationale, security principles applied, alternatives considered
+- **Implementation Details**: Key changes to each file, new security measures, how fix prevents attack
+- **Verification**: How to verify fix works, test results before/after, security validation steps
+- **Best Practices**: Lessons learned, recommendations for similar issues, secure coding guidelines
+
+### Project Structure to Create
+
+```
+issue_project_fixed/
+├── src/
+│   ├── __init__.py
+│   ├── pdf_processor.py          # Keep as-is or improve
+│   ├── crypto_service.py          # Keep as-is or improve
+│   ├── approval_workflow.py       # May need minor updates
+│   └── config_loader.py           # PRIMARY FIX TARGET
+├── tests/
+│   ├── __init__.py
+│   ├── test_approval_workflow.py  # Keep + enhance if needed
+│   └── test_security_issue.py     # Keep + all should pass
+├── data/
+│   ├── safe_config.json
+│   ├── malicious_config.json
+│   └── generate_sample_pdfs.py
+├── requirements.txt
+├── README.md
+├── SOLUTION.md
+└── *.bat files
+```
+
+## Verification Checklist
+
+- [ ] All 11 tests pass (5 functional + 6 security)
+- [ ] No new unnecessary dependencies added
+- [ ] Code quality meets project standards
+- [ ] Configuration loading is secure
+- [ ] Malicious payloads are rejected
+- [ ] Existing functionality unchanged
+- [ ] README.md updated with security fix info
+- [ ] SOLUTION.md created and comprehensive
+- [ ] setup.bat runs successfully
+- [ ] run_tests.bat passes all tests
+
+## Constraints
+
+**Do NOT**:
+- Modify files in original `issue_project/` directory
+- Break existing functional tests
+- Change public API of classes
+- Remove necessary features
+- Add unnecessary complexity
+
+**Do**:
+- Create new `issue_project_fixed/` directory at: c:\gitFile\v-kaelincai_26_02_09_case1\final_prompt.txt's parent or appropriate location
+- Use relative paths in code and documentation
+- Follow Python best practices
+- Add meaningful security-focused comments
+- Ensure all error messages are clear
+- Test thoroughly before finalizing
+
+## Implementation Strategy
+
+### Understanding Deserialization Vulnerability
+- Identify which library causes the issue (jsonpickle)
+- Understand why it's unsafe (arbitrary object instantiation)
+- Research safer alternatives (standard json library)
+- Plan validation strategy for configuration structure
+
+### Security Principles to Apply
+1. **Safe Deserialization**: Use libraries handling only primitive types
+2. **Input Validation**: Validate all external input against schema
+3. **Type Safety**: Ensure loaded data matches expected types
+4. **Principle of Least Privilege**: Only deserialize what's necessary
+5. **Defense in Depth**: Multiple validation layers
+
+### Recommended Approach
+1. **Analyze**: Study existing code to understand vulnerability
+2. **Research**: Investigate safe JSON deserialization alternatives
+3. **Design**: Plan fix strategy before coding
+4. **Implement**: Make minimal necessary changes
+5. **Test**: Verify all tests pass
+6. **Document**: Explain solution clearly in SOLUTION.md
+
+## Success Criteria
+
+Your fix is successful when:
+- ✅ All 11 tests pass (pytest -v shows 11 passed, 0 failed)
+- ✅ System rejects malicious configuration files safely
+- ✅ Valid configuration files load correctly
+- ✅ All existing functionality works
+- ✅ Code is clean, readable, well-commented
+- ✅ Documentation explains fix clearly
+
+## Key Questions to Guide Implementation
+
+1. What makes current deserialization unsafe?
+2. Which JSON libraries handle only basic types safely?
+3. How can you validate JSON structure before using it?
+4. What validation should be enforced for config fields?
+5. How to ensure backward compatibility while fixing security issue?
+6. What error messages help users understand validation failures?
+7. How to implement defense-in-depth validation?
+
+## Output Location
+
+All deliverables should be created under: c:\gitFile\v-kaelincai_26_02_09_case1\issue_project_fixed\
+
+Ready to implement the security fix. Remember: the goal is to produce a secure, production-ready solution that eliminates the vulnerability while maintaining all functionality. Take time to understand the root cause first, then implement a comprehensive fix.

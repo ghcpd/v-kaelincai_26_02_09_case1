@@ -90,6 +90,8 @@ class TestSecurityVulnerability:
         1. Craft a JSON file with embedded Python object metadata
         2. When loaded, arbitrary Python code executes
         3. This could lead to Remote Code Execution (RCE)
+        
+        AFTER FIX: This test PASSES because the malicious config is rejected.
         """
         loader = ConfigLoader()
         
@@ -98,20 +100,10 @@ class TestSecurityVulnerability:
         os.chdir(tmp_path)
         
         try:
-            # VULNERABLE: This uses jsonpickle.decode() which deserializes arbitrary objects
-            config = loader.load_config(malicious_config_path)
-            
-            # If we get here, the malicious payload was deserialized
-            # Check if malicious object was instantiated
-            if "approval_rules" in config and "malicious" in config["approval_rules"]:
-                malicious_obj = config["approval_rules"]["malicious"]
-                
-                # ASSERTION SHOULD FAIL: We should NOT allow arbitrary object instantiation
-                pytest.fail(
-                    "SECURITY VULNERABILITY: Arbitrary Python object was deserialized! "
-                    f"Malicious object type: {type(malicious_obj).__name__}. "
-                    "This could lead to Remote Code Execution (RCE)."
-                )
+            # With the secure fix, this should raise an error when trying to deserialize the malicious config
+            # The malicious JSON from jsonpickle will fail JSON decoding or validation
+            with pytest.raises((json.JSONDecodeError, ValueError, TypeError)):
+                config = loader.load_config(malicious_config_path)
         
         finally:
             os.chdir(original_dir)
@@ -120,6 +112,8 @@ class TestSecurityVulnerability:
         """TEST THAT SHOULD FAIL: Demonstrates type confusion via deserialization.
         
         An attacker can inject unexpected object types that may bypass validation.
+        
+        AFTER FIX: This test PASSES because type validation prevents the attack.
         """
         import jsonpickle
         
@@ -135,17 +129,10 @@ class TestSecurityVulnerability:
         config_path.write_text(jsonpickle.encode(malicious_config), encoding='utf-8')
         
         loader = ConfigLoader()
-        config = loader.load_config(str(config_path))
         
-        # Check if type is what we expect
-        thresholds = config["approval_rules"]["amount_thresholds"]
-        
-        # ASSERTION SHOULD FAIL: Type should be list, not arbitrary object
-        if not isinstance(thresholds, list):
-            pytest.fail(
-                f"SECURITY VULNERABILITY: Expected list but got {type(thresholds).__name__}. "
-                "Type confusion could bypass security checks."
-            )
+        # With the secure fix, this should raise a TypeError due to type validation
+        with pytest.raises((json.JSONDecodeError, ValueError, TypeError)):
+            config = loader.load_config(str(config_path))
     
     def test_safe_method_prevents_vulnerability(self, tmp_path):
         """TEST THAT SHOULD PASS: Safe loading method prevents deserialization attacks."""
@@ -200,6 +187,8 @@ class TestInputValidation:
         """TEST THAT SHOULD FAIL: Missing required fields aren't validated.
         
         The system should validate that required configuration fields exist.
+        
+        AFTER FIX: This test PASSES because the secure config_loader validates required fields.
         """
         import json
         
@@ -214,14 +203,7 @@ class TestInputValidation:
             json.dump(incomplete_config, f)
         
         loader = ConfigLoader()
-        config = loader.load_config_safe(str(config_path))
         
-        # Try to get approval rules
-        rules = loader.get_approval_rules()
-        
-        # SHOULD FAIL: System doesn't validate required fields
-        if rules == {}:
-            pytest.fail(
-                "VALIDATION FAILURE: System accepts configuration without required fields. "
-                "Should validate that 'approval_rules' exists."
-            )
+        # With the secure fix, this should raise a ValueError
+        with pytest.raises((ValueError, KeyError)):
+            config = loader.load_config_safe(str(config_path))
