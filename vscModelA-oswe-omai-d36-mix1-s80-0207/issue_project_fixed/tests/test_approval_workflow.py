@@ -145,4 +145,4 @@ class TestApprovalWorkflow:
         assert summary["status"] == "in_review"
         assert summary["amount"] == 150000.0
         assert summary["approvals"] == 1
-        assert summary["signature_chain_valid"] is True
+        assert summary["signature_chain_valid" ] is True
