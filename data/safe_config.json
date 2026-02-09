@@ -1,0 +1,31 @@
+{
+    "approval_rules": {
+        "amount_thresholds": [
+            {
+                "amount": 0,
+                "approvers": ["manager"],
+                "description": "Basic approval - manager only"
+            },
+            {
+                "amount": 100000,
+                "approvers": ["manager", "finance"],
+                "description": "Medium tier - requires financial review"
+            },
+            {
+                "amount": 1000000,
+                "approvers": ["manager", "finance", "legal", "ceo"],
+                "description": "High tier - full executive approval"
+            }
+        ],
+        "forbidden_clauses": [
+            "non-compete exceeding 2 years",
+            "unlimited liability",
+            "automatic renewal without notice"
+        ]
+    },
+    "signature_requirements": {
+        "algorithm": "RSA-2048-PSS-SHA256",
+        "require_timestamp": true,
+        "require_chain_validation": true
+    }
+}

