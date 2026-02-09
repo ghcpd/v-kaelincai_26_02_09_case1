@@ -1,9 +1,8 @@
 @echo off
-REM Test runner script for Contract Approval System
-REM Runs pytest with various options
+REM Test runner script for Contract Approval System (Fixed)
 
 echo ========================================
-echo Contract Approval System - Test Runner
+echo Contract Approval System - Test Runner (Fixed)
 echo ========================================
 echo.
 
@@ -19,9 +18,7 @@ if errorlevel 1 (
 echo Running all tests...
 echo.
 echo ========================================
-echo NOTE: Security vulnerability tests are
-echo EXPECTED TO FAIL - this demonstrates
-echo the intentional security issue.
+echo All tests should PASS with the security fix applied.
 echo ========================================
 echo.
 
@@ -32,11 +29,5 @@ echo.
 echo ========================================
 echo Test run completed
 echo ========================================
-echo.
-echo Test breakdown:
-echo   - Functional tests (test_approval_workflow.py): Should PASS
-echo   - Security tests (test_security_issue.py): Should FAIL (demonstrates vulnerability)
-echo.
-echo For more details, see KNOWN_ISSUE.md
 echo.
 pause
