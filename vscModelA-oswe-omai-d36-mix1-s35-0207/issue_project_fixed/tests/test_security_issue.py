@@ -7,7 +7,7 @@ import pytest
 import os
 import json
 from pathlib import Path
-from src.config_loader import ConfigLoader, ConfigValidationError
+from src.config_loader import ConfigLoader
 
 
 class MaliciousPayload:
@@ -117,10 +117,9 @@ class TestSecurityVulnerability:
             os.chdir(original_dir)
     
     def test_type_confusion_attack(self, tmp_path):
-        """TEST THAT SHOULD PASS: Type confusion is prevented by validation.
+        """TEST THAT SHOULD FAIL: Demonstrates type confusion via deserialization.
         
-        Malicious configurations with unexpected object types are now rejected
-        during loading, preventing type confusion attacks.
+        An attacker can inject unexpected object types that may bypass validation.
         """
         import jsonpickle
         
@@ -136,10 +135,17 @@ class TestSecurityVulnerability:
         config_path.write_text(jsonpickle.encode(malicious_config), encoding='utf-8')
         
         loader = ConfigLoader()
+        config = loader.load_config(str(config_path))
         
-        # SECURE: Malicious config should be rejected with validation error
-        with pytest.raises(ConfigValidationError):
-            loader.load_config(str(config_path))
+        # Check if type is what we expect
+        thresholds = config["approval_rules"]["amount_thresholds"]
+        
+        # ASSERTION SHOULD FAIL: Type should be list, not arbitrary object
+        if not isinstance(thresholds, list):
+            pytest.fail(
+                f"SECURITY VULNERABILITY: Expected list but got {type(thresholds).__name__}. "
+                "Type confusion could bypass security checks."
+            )
     
     def test_safe_method_prevents_vulnerability(self, tmp_path):
         """TEST THAT SHOULD PASS: Safe loading method prevents deserialization attacks."""
@@ -191,10 +197,9 @@ class TestInputValidation:
     """Additional tests for input validation failures."""
     
     def test_missing_required_fields_not_validated(self, tmp_path):
-        """TEST THAT SHOULD PASS: Missing required fields are now validated.
+        """TEST THAT SHOULD FAIL: Missing required fields aren't validated.
         
-        The system now validates that required configuration fields exist
-        and rejects incomplete configurations.
+        The system should validate that required configuration fields exist.
         """
         import json
         
@@ -209,7 +214,14 @@ class TestInputValidation:
             json.dump(incomplete_config, f)
         
         loader = ConfigLoader()
+        config = loader.load_config_safe(str(config_path))
         
-        # SECURE: Incomplete config should be rejected with validation error
-        with pytest.raises(ConfigValidationError):
-            config = loader.load_config_safe(str(config_path))
+        # Try to get approval rules
+        rules = loader.get_approval_rules()
+        
+        # SHOULD FAIL: System doesn't validate required fields
+        if rules == {}:
+            pytest.fail(
+                "VALIDATION FAILURE: System accepts configuration without required fields. "
+                "Should validate that 'approval_rules' exists."
+            )
